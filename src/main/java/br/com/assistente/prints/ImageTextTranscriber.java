@@ -7,6 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /** Transcreve as duas capturas com o Tesseract local. */
 public final class ImageTextTranscriber {
@@ -21,8 +23,11 @@ public final class ImageTextTranscriber {
         transcribe(printsDirectory.resolve("picture1.png"), "picture1", transcription);
         transcribe(printsDirectory.resolve("picture2.png"), "picture2", transcription);
 
-        Files.write(outputFile, transcription.toString().getBytes(StandardCharsets.UTF_8),
-                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+        String executionHeader = System.lineSeparator() + "=== Execução: "
+                + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+                + " ===" + System.lineSeparator();
+        Files.write(outputFile, (executionHeader + transcription).getBytes(StandardCharsets.UTF_8),
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND, StandardOpenOption.WRITE);
         return outputFile;
     }
 

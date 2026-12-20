@@ -1,14 +1,11 @@
 package br.com.assistente.prints;
 
-import java.awt.Rectangle;
 import java.awt.Robot;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Properties;
 
 import javax.imageio.ImageIO;
 
@@ -21,9 +18,10 @@ public final class ScreenCaptureApp {
     public static void main(String[] args) {
         try {
             Path projectRoot = Paths.get(System.getProperty("user.dir")).toAbsolutePath().normalize();
-            Properties properties = loadConfiguration(projectRoot.resolve(CONFIG_FILE));
-            CaptureRegion picture1 = CaptureRegion.from(properties, "picture1");
-            CaptureRegion picture2 = CaptureRegion.from(properties, "picture2");
+            PrintConfigLoader configLoader = new PrintConfigLoader();
+            java.util.Properties properties = configLoader.load(projectRoot.resolve(CONFIG_FILE));
+            CaptureRegion picture1 = configLoader.loadRegion(properties, "picture1");
+            CaptureRegion picture2 = configLoader.loadRegion(properties, "picture2");
 
             Path outputDirectory = projectRoot.resolve("prints");
             Files.createDirectories(outputDirectory);
@@ -43,18 +41,6 @@ public final class ScreenCaptureApp {
         }
     }
 
-    private static Properties loadConfiguration(Path configPath) throws IOException {
-        if (!Files.isRegularFile(configPath)) {
-            throw new IOException("arquivo de configuração não encontrado: " + configPath);
-        }
-
-        Properties properties = new Properties();
-        try (InputStream input = Files.newInputStream(configPath)) {
-            properties.load(input);
-        }
-        return properties;
-    }
-
     private static void saveCapture(Robot robot, CaptureRegion region, Path outputPath) throws IOException {
         BufferedImage image = robot.createScreenCapture(region.toRectangle());
         if (!ImageIO.write(image, "png", outputPath.toFile())) {
@@ -62,45 +48,4 @@ public final class ScreenCaptureApp {
         }
     }
 
-    private static final class CaptureRegion {
-        private final int x;
-        private final int y;
-        private final int width;
-        private final int height;
-
-        private CaptureRegion(int x, int y, int width, int height) {
-            this.x = x;
-            this.y = y;
-            this.width = width;
-            this.height = height;
-        }
-
-        private static CaptureRegion from(Properties properties, String prefix) {
-            int x = readInteger(properties, prefix + ".x");
-            int y = readInteger(properties, prefix + ".y");
-            int width = readInteger(properties, prefix + ".width");
-            int height = readInteger(properties, prefix + ".height");
-            if (width <= 0 || height <= 0) {
-                throw new IllegalArgumentException(prefix + ".width e " + prefix
-                        + ".height devem ser maiores que zero");
-            }
-            return new CaptureRegion(x, y, width, height);
-        }
-
-        private static int readInteger(Properties properties, String key) {
-            String value = properties.getProperty(key);
-            if (value == null || value.trim().isEmpty()) {
-                throw new IllegalArgumentException("propriedade obrigatória ausente ou vazia: " + key);
-            }
-            try {
-                return Integer.parseInt(value.trim());
-            } catch (NumberFormatException exception) {
-                throw new IllegalArgumentException("propriedade deve ser um número inteiro: " + key);
-            }
-        }
-
-        private Rectangle toRectangle() {
-            return new Rectangle(x, y, width, height);
-        }
-    }
 }
