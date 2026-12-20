@@ -35,6 +35,8 @@ public final class ScreenCaptureApp {
             System.out.println("Capturas salvas em:");
             System.out.println(outputDirectory.resolve("picture1.png"));
             System.out.println(outputDirectory.resolve("picture2.png"));
+            System.out.println("Texto transcrito salvo em: "
+                    + ImageTextTranscriber.transcribeGeneratedImages(projectRoot));
         } catch (Exception exception) {
             System.err.println("Erro ao realizar as capturas: " + exception.getMessage());
             System.exit(1);
