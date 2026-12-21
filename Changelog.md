@@ -14,6 +14,9 @@ mvn clean package
 java -jar target/screen-capture-1.0.0.jar
 ```
 
+## Versão:** 1.2.0
+* Criar conversor para html
+
 ## Versão:** 1.1.0
 * Criar sequencia de paginas
 
