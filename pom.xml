@@ -6,7 +6,7 @@
 
     <groupId>br.com.assistente</groupId>
     <artifactId>screen-capture</artifactId>
-    <version>1.0.1</version>
+    <version>1.1.0</version>
 
     <properties>
         <maven.compiler.release>11</maven.compiler.release>
